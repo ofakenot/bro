@@ -1204,6 +1204,23 @@ document.onselectstart=()=>false;
 /* Init */
 applyI18n(); renderCatBar(); renderProducts(); renderCatsView();
 
+/* Compartilhar produto: link com foto e legenda (Open Graph) para WhatsApp */
+const SHARE_BASE = 'https://bropharmaceutical.com/app/p/';
+const SHARE_SLUGS = {"4": "retatrutide-injection-40mg", "1": "tirzepatide-120mg", "2": "tirzepatide-60mg", "3": "tirzepatide-30mg", "23": "beauty-stack-retatrutida-ghk-cu", "14": "ghk-cu-100mg", "15": "glow-bpc-157-10mg-tb-500-10mg-ghk-cu-50mg", "24": "kpv-stack-quad-action", "25": "slupp-10mg", "22": "aod-9604-10mg", "21": "pt-141-10mg", "16": "nad-500mg", "13": "hgh-frag-10mg", "5": "bb20-bpc-157-10mg-tb-500-10mg", "6": "cjc-1295-5mg-ipamorelin-5mg", "7": "tesamorelin-10mg", "8": "mt2-10mg", "9": "epithalon-10mg", "10": "ss-31-10mg", "11": "semax-10mg", "12": "mots-c-10mg", "26": "serum-ghk-cu-pdrn-elevia", "27": "creme-facial-elevia-jelly-cream", "28": "elevia-kit-serum-ghk-cu-pdrn-jelly-cream", "29": "necessaire-elevia"};
+function productShareUrl(p){ const s=SHARE_SLUGS[p.id]; return s ? SHARE_BASE+s+'.html' : location.href.split('?')[0]+'?p='+p.id; }
+document.getElementById('modal-share').addEventListener('click', async ()=>{
+  if(!selectedProduct) return;
+  const url = productShareUrl(selectedProduct), title = selectedProduct.name;
+  if(navigator.share){ try{ await navigator.share({title, text:title, url}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  window.open('https://wa.me/?text='+encodeURIComponent(title+'\n'+url),'_blank');
+});
+(function openFromLink(){
+  const id = +new URLSearchParams(location.search).get('p');
+  const prod = id && products.find(x=>x.id===id);
+  if(!prod) return;
+  currentCat = prod.category; renderCatBar(); renderProducts(); openModal(id);
+})();
+
 /* Globe */
 let globe, globeRO;
 function resizeGlobe(recenter){
