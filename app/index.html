@@ -13,7 +13,7 @@
   <script src="/app.js?v=20260120" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -598,7 +598,54 @@
     .card, .cat-card, .profile-card, .vip-card, .cat-btn { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 10px 30px rgba(30,40,90,.06), var(--glass-edge); }
     .card:hover { box-shadow: 0 18px 40px rgba(30,40,90,.12), var(--glass-edge); border-color: rgba(0,113,227,.35); }
     .vip-card { background: rgba(255,255,255,.7); }
-  </style>
+  
+    /* ── Cards no estilo Buy Club ── */
+    .product-grid { gap: .9rem; }
+    .card, .card.is-bropharma {
+      background: rgba(255,255,255,.85); border: 1px solid rgba(15,23,42,.08); border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.04); overflow: hidden; font-family: 'Plus Jakarta Sans', var(--font-body);
+    }
+    .card:hover, .card.is-bropharma:hover { border-color: rgba(15,23,42,.14); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,.08); }
+    .card::before, .card.is-bropharma::after { display: none; }
+    .card-img-wrap { background: radial-gradient(120% 90% at 50% 20%, #ffffff 0%, #f6f7f9 70%, #eef0f3 100%); border-bottom: 1px solid rgba(15,23,42,.06); }
+    .card-slide img { width: 82%; height: 82%; mix-blend-mode: multiply; }
+    .card-badge, .card.is-bropharma .card-badge {
+      top: .65rem; left: .65rem; padding: .25rem .6rem; border-radius: .45rem;
+      background: linear-gradient(145deg, #d8dde3 0%, #9aa5b1 48%, #c8cfd7 100%);
+      border: 1px solid rgba(15,23,42,.08); color: #263241;
+      font-size: .58rem; font-weight: 800; letter-spacing: .05em; text-transform: none;
+    }
+    .card.is-elevia .card-badge { background: linear-gradient(145deg, #ffe1ec 0%, #f19bbb 48%, #ffd0e0 100%); color: #6b1d3a; }
+    .card-share {
+      position: absolute; top: .55rem; right: .55rem; z-index: 5; width: 2.1rem; height: 2.1rem; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+      border: 1px solid rgba(15,23,42,.08); background: rgba(255,255,255,.88); color: #263241; cursor: pointer;
+      backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(15,23,42,.08); transition: background .2s ease, transform .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-share:hover { background: #fff; transform: translateY(-1px); }
+    .card-share svg { width: 1rem; height: 1rem; }
+    .swipe-hint { background: rgba(255,255,255,.72); color: rgba(15,23,42,.58); text-transform: lowercase; font-weight: 600; letter-spacing: .06em; }
+    .card-body { padding: .85rem .65rem .75rem; justify-content: flex-start; }
+    .card-name {
+      font-size: .78rem; font-weight: 400; letter-spacing: .055em; color: #334155; text-transform: uppercase;
+      margin-bottom: .3rem; line-height: 1.35;
+    }
+    .card-desc { display: none; }
+    .card-cta, .card.is-bropharma .card-cta {
+      margin-top: auto; height: 40px; border-radius: .7rem; background: #09090b; color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,.12); font-family: 'Plus Jakarta Sans', var(--font-body);
+      font-size: .66rem; font-weight: 800; letter-spacing: .04em; filter: none;
+    }
+    .card-cta:hover, .card.is-bropharma .card-cta:hover { background: #000; transform: scale(1.02); filter: none; }
+    .card-cta::after { display: none; }
+    @media (max-width: 480px) {
+      .product-grid { gap: .65rem; }
+      .card-name { font-size: .7rem; }
+      .card-cta, .card.is-bropharma .card-cta { height: 36px; font-size: .58rem; letter-spacing: .02em; padding: 0 .35rem; }
+      .card-share { width: 1.9rem; height: 1.9rem; }
+    }
+</style>
 </head>
 <body>
 <div id="app">
@@ -1067,10 +1114,11 @@ function renderProducts(){
   secCount.textContent = `${filtered.length} ${suf}`;
 
   gridEl.innerHTML = filtered.map((p,i)=>`
-    <article class="card${p.category==='bropharma'?' is-bropharma':''} animate-up" data-id="${p.id}" style="animation-delay:${i*45}ms">
+    <article class="card${p.category==='bropharma'?' is-bropharma':''}${p.category==='elevia'?' is-elevia':''} animate-up" data-id="${p.id}" style="animation-delay:${i*45}ms">
       <div class="card-img-wrap">
         ${slider(p.images, p.name)}
         <span class="card-badge">${p.badge}</span>
+        <button class="card-share" type="button" aria-label="Compartilhar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg></button>
       </div>
       <div class="card-body">
         <h3 class="card-name">${p.nameHtml}</h3>
@@ -1094,7 +1142,7 @@ function bindCards(parent){
       sl.addEventListener('mouseup',()=>{ drag=false; sl.style.scrollBehavior='smooth'; });
       sl.addEventListener('mousemove',e=>{ if(!drag)return; e.preventDefault(); const walk=(e.pageX-sl.offsetLeft-sx)*2; if(Math.abs(walk)>5)moved=true; sl.scrollLeft=sl0-walk; });
     }
-    card.addEventListener('click',e=>{ if(!e.target.closest('.card-cta')&&!moved) openModal(+card.dataset.id); });
+    card.addEventListener('click',e=>{ if(e.target.closest('.card-share')){ e.stopPropagation(); const pr=products.find(x=>x.id===+card.dataset.id); if(pr) shareProduct(pr); return; } if(!e.target.closest('.card-cta')&&!moved) openModal(+card.dataset.id); });
   });
   parent.querySelectorAll('.card-cta').forEach(btn=>{
     btn.addEventListener('click',e=>{ e.stopPropagation(); window.open(waLink(btn.dataset.wa),'_blank'); });
@@ -1208,12 +1256,12 @@ applyI18n(); renderCatBar(); renderProducts(); renderCatsView();
 const SHARE_BASE = 'https://bropharmaceutical.com/app/p/';
 const SHARE_SLUGS = {"4": "retatrutide-injection-40mg", "1": "tirzepatide-120mg", "2": "tirzepatide-60mg", "3": "tirzepatide-30mg", "23": "beauty-stack-retatrutida-ghk-cu", "14": "ghk-cu-100mg", "15": "glow-bpc-157-10mg-tb-500-10mg-ghk-cu-50mg", "24": "kpv-stack-quad-action", "25": "slupp-10mg", "22": "aod-9604-10mg", "21": "pt-141-10mg", "16": "nad-500mg", "13": "hgh-frag-10mg", "5": "bb20-bpc-157-10mg-tb-500-10mg", "6": "cjc-1295-5mg-ipamorelin-5mg", "7": "tesamorelin-10mg", "8": "mt2-10mg", "9": "epithalon-10mg", "10": "ss-31-10mg", "11": "semax-10mg", "12": "mots-c-10mg", "26": "serum-ghk-cu-pdrn-elevia", "27": "creme-facial-elevia-jelly-cream", "28": "elevia-kit-serum-ghk-cu-pdrn-jelly-cream", "29": "necessaire-elevia"};
 function productShareUrl(p){ const s=SHARE_SLUGS[p.id]; return s ? SHARE_BASE+s+'.html' : location.href.split('?')[0]+'?p='+p.id; }
-document.getElementById('modal-share').addEventListener('click', async ()=>{
-  if(!selectedProduct) return;
-  const url = productShareUrl(selectedProduct), title = selectedProduct.name;
+async function shareProduct(prod){
+  const url = productShareUrl(prod), title = prod.name;
   if(navigator.share){ try{ await navigator.share({title, text:title, url}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
   window.open('https://wa.me/?text='+encodeURIComponent(title+'\n'+url),'_blank');
-});
+}
+document.getElementById('modal-share').addEventListener('click', ()=>{ if(selectedProduct) shareProduct(selectedProduct); });
 (function openFromLink(){
   const id = +new URLSearchParams(location.search).get('p');
   const prod = id && products.find(x=>x.id===id);
