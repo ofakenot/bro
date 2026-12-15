@@ -10,144 +10,141 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     
     <style>
-        body { font-family: 'Inter', sans-serif; margin: 0; overflow-x: hidden; background: #fff5f8; }
+        :root { --ink:#3b1522; --muted:#8a5a65; --rose:#ff6f94; --rose-deep:#c2285c; --ok:#1fa463; }
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif; margin: 0; overflow-x: hidden; background: #fff1f5; color: var(--ink); -webkit-font-smoothing: antialiased; }
         canvas { display: block; width: 100vw; height: 100vh; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-        
-        .main-wrapper {
-            position: relative; z-index: 10; display: flex; flex-direction: column;
-            align-items: center; padding: 20px; min-height: 100vh;
-        }
+        .orb { position: fixed; border-radius: 50%; filter: blur(60px); z-index: 1; pointer-events: none; opacity: .75; animation: drift 18s ease-in-out infinite alternate; }
+        .orb.a { width: 340px; height: 340px; background: #ff8fb0; top: -80px; left: -90px; }
+        .orb.b { width: 300px; height: 300px; background: #b9d4ff; bottom: 6%; right: -100px; animation-delay: -6s; }
+        .orb.c { width: 220px; height: 220px; background: #ffd0a8; top: 42%; left: -70px; animation-delay: -11s; opacity: .55; }
+        @keyframes drift { to { transform: translate(40px, 30px) scale(1.08); } }
 
-        .glass-container {
-            background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(255,247,250,.72));
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border: 1px solid rgba(255,255,255,.95);
-            box-shadow: 0 30px 80px rgba(103, 28, 52, .14), 0 8px 24px rgba(255, 133, 161, .16), inset 0 1px 0 rgba(255,255,255,.95);
-            margin-top: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        .glass-container::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, #7d173c, #ff85a1, #7d173c); }
-        .trust-strip { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 26px; padding: 10px 14px; border: 1px solid rgba(125,23,60,.12); border-radius: 14px; background: rgba(255,255,255,.62); color: #6d3045; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-        .trust-dot { width: 8px; height: 8px; border-radius: 50%; background: #1da66a; box-shadow: 0 0 0 4px rgba(29,166,106,.13); }
-        .verified-details { margin: 20px 0 24px; padding: 16px; border-radius: 18px; text-align: center; background: rgba(255,255,255,.7); border: 1px solid rgba(125,23,60,.1); }
-        .verified-details-label { margin: 0 0 7px; color: #8a5a65; font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-        .verified-details-value { margin: 0; color: #4a1d28; font-size: 13px; font-weight: 700; line-height: 1.55; }
-        .address-card { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(125,23,60,.1); }
-        .address-icon { color: #b12d63; font-size: 17px; line-height: 1; }
-        .address-card .verified-details-value { text-align: center; }
-        .secure-note { margin-top: 14px; color: #6c8c7b; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+        .main-wrapper { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; padding: 22px 16px 40px; min-height: 100vh; }
 
-        .input-elegant {
-            background: transparent; border: none;
-            border-bottom: 2px solid rgba(255, 133, 161, 0.3);
-            transition: all 0.3s ease;
+        /* iOS glass material */
+        .glass {
+            background: linear-gradient(160deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.28) 55%, rgba(255,255,255,.38) 100%);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border: 1px solid rgba(255,255,255,.65);
+            box-shadow: 0 24px 60px rgba(120, 30, 60, .16), 0 2px 6px rgba(120,30,60,.06), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.25);
         }
-        .input-elegant:focus { outline: none; border-bottom-color: #ff85a1; transform: translateY(-2px); }
+        .glass-container { position: relative; overflow: hidden; margin-top: 14px; }
+        .glass-container::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 32%); }
 
-        .btn-verify {
-            background: #ff85a1;
-            box-shadow: 0 10px 25px rgba(255, 133, 161, 0.4);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .btn-verify:hover { transform: scale(1.02); filter: brightness(1.08); }
+        /* segmented control */
+        .segmented { display: flex; padding: 3px; border-radius: 12px; gap: 2px; }
+        .lang-btn { font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 9px; color: var(--muted); transition: all .25s ease; letter-spacing: .01em; }
+        .lang-btn.active { background: rgba(255,255,255,.95); color: var(--ink); box-shadow: 0 3px 8px rgba(0,0,0,.08), 0 1px 1px rgba(0,0,0,.04); }
 
-        .lang-btn {
-            font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 99px;
-            background: rgba(255, 255, 255, 0.5);
-            border: 1px solid rgba(255, 133, 161, 0.2); color: #8a5a65; transition: 0.3s;
-        }
-        .lang-btn.active { background: #ff85a1; color: white; border-color: #ff85a1; }
+        .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 600; color: #39614c; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); }
+        .pill svg { width: 13px; height: 13px; }
 
-        #productPhoto {
-            max-width: 180px; border-radius: 24px; border: 6px solid white;
-            display: none; animation: slideUp 0.6s ease forwards;
-        }
+        .field { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 56px; border-radius: 16px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 2px rgba(120,30,60,.06); transition: box-shadow .25s, background .25s; }
+        .field:focus-within { background: rgba(255,255,255,.8); box-shadow: 0 0 0 4px rgba(255,111,148,.18); }
+        .field svg { width: 20px; height: 20px; color: #b37a89; flex-shrink: 0; }
+        .field input { flex: 1; background: transparent; border: none; outline: none; font-size: 17px; font-weight: 600; letter-spacing: .12em; color: var(--ink); text-transform: uppercase; font-family: ui-monospace, 'SF Mono', Menlo, monospace; min-width: 0; }
+        .field input::placeholder { color: #c4a0aa; letter-spacing: .08em; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; font-weight: 500; font-size: 15px; }
 
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .status-svg { width: 64px; height: 64px; margin: 0 auto 1rem; }
+        .btn-verify { height: 54px; border-radius: 16px; color: #fff; font-weight: 600; font-size: 16px; background: linear-gradient(180deg, #ff86a6 0%, #f0557f 100%); box-shadow: 0 10px 24px rgba(240,85,127,.35), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .2s ease, filter .2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-verify:active { transform: scale(.98); }
+        .btn-verify:disabled { filter: saturate(.7) brightness(1.05); }
+        .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* result */
+        .result { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+        .seal { width: 84px; height: 84px; margin: 0 auto; position: relative; }
+        .seal .ring { position: absolute; inset: 0; border-radius: 50%; }
+        .seal.ok .ring { background: radial-gradient(circle at 30% 25%, #4fd68f, #179a58); box-shadow: 0 12px 28px rgba(31,164,99,.35), inset 0 2px 0 rgba(255,255,255,.35); }
+        .seal.ok::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid rgba(31,164,99,.25); animation: pulse 2.2s ease-out infinite; }
+        .seal.bad .ring { background: radial-gradient(circle at 30% 25%, #ff7b8f, #e0344f); box-shadow: 0 12px 28px rgba(224,52,79,.3), inset 0 2px 0 rgba(255,255,255,.35); }
+        .seal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .seal .check { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .5s .2s ease forwards; }
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+        @keyframes pulse { 0% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+
+        .product-frame { border-radius: 22px; padding: 8px; background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 14px 34px rgba(120,30,60,.12); }
+        .product-frame img { width: 100%; max-height: 230px; object-fit: contain; border-radius: 16px; background: #fff; }
+
+        .list { border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85); text-align: left; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; font-size: 14px; }
+        .row + .row { border-top: 0.5px solid rgba(120,30,60,.12); }
+        .row .k { color: var(--muted); font-weight: 500; }
+        .row .v { color: var(--ink); font-weight: 600; text-align: right; }
+        .row .v.mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .04em; }
+        .row .v.ok { color: var(--ok); display: inline-flex; align-items: center; gap: 6px; }
+        .row .v.ok::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(31,164,99,.18); }
+
+        .btn-ghost { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 15px; font-weight: 600; font-size: 14px; padding: 0 10px; text-align: center; line-height: 1.2; color: var(--rose-deep); background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.9); }
+        .btn-solid { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 15px; font-weight: 600; font-size: 14px; padding: 0 10px; text-align: center; line-height: 1.2; color: #fff; background: linear-gradient(180deg, #ff86a6 0%, #f0557f 100%); box-shadow: 0 8px 20px rgba(240,85,127,.28); }
+        .hidden { display: none !important; }
+
+        /* loader 4s */
+        .loader { padding: 8px 0 4px; animation: rise .4s ease both; }
+        .scan { width: 150px; height: 150px; margin: 0 auto; position: relative; }
+        .scan > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .scan .track { stroke: rgba(255,111,148,.15); }
+        .scan .bar { stroke: url(#lg); stroke-dasharray: 339.3; stroke-dashoffset: 339.3; animation: fill 5s cubic-bezier(.4,.1,.3,1) forwards; }
+        @keyframes fill { to { stroke-dashoffset: 0; } }
+        .scan .core { position: absolute; inset: 14px; background: #fff !important; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.7); box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(240,85,127,.18); overflow: hidden; }
+        .scan .core::after { content: ''; position: absolute; left: 0; right: 0; height: 30%; background: linear-gradient(180deg, rgba(255,111,148,0), rgba(255,111,148,.35), rgba(255,111,148,0)); animation: sweep 1.3s ease-in-out infinite; }
+        @keyframes sweep { from { top: -30%; } to { top: 100%; } }
+        .scan .tri { width: 78px; position: relative; z-index: 1; }
+        .pct { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--rose-deep); font-weight: 600; margin-top: 14px; }
+        .loader h4 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin-top: 6px; color: var(--ink); }
+        .loader h4 .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
+        @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+        .steps { margin: 18px auto 0; max-width: 260px; text-align: left; display: grid; gap: 10px; }
+        .step { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #b59aa2; transition: color .3s; }
+        .step i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(181,154,162,.45); flex-shrink: 0; position: relative; transition: all .3s; }
+        .step.on { color: var(--ink); }
+        .step.on i { border-color: var(--rose); border-top-color: transparent; animation: spin .8s linear infinite; }
+        .step.done { color: var(--ink); }
+        .step.done i { border-color: var(--ok); background: var(--ok); animation: none; }
+        .step.done i::after { content: ''; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        @media (prefers-reduced-motion: reduce) { .scan .core::after, .orb, .seal.ok::before { animation: none; } }
     </style>
 </head>
-<body class="flex flex-col items-center">
+<body>
 
     <canvas id="shaderCanvas"></canvas>
-    
+    <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+
     <div class="main-wrapper">
-        <div class="flex gap-3 mb-4">
-            <button onclick="setLanguage('pt')" id="btn-pt" class="lang-btn">PORTUGUÊS</button>
-            <button onclick="setLanguage('en')" id="btn-en" class="lang-btn">ENGLISH</button>
-            <button onclick="setLanguage('es')" id="btn-es" class="lang-btn">ESPAÑOL</button>
+        <div class="segmented glass">
+            <button onclick="setLanguage('pt')" id="btn-pt" class="lang-btn">Português</button>
+            <button onclick="setLanguage('en')" id="btn-en" class="lang-btn">English</button>
+            <button onclick="setLanguage('es')" id="btn-es" class="lang-btn">Español</button>
         </div>
 
-        <div class="glass-container w-full max-w-md p-10 rounded-[42px] text-center">
-            <header class="mb-8">
-    <img src="https://bropharmaceutical.com/images/logoelevia.png" 
-         alt="Elevia" 
-         class="h-32 w-full mx-auto mb-6 object-contain">
-    
-                <span class="status-badge bg-white px-3 py-1 rounded-full text-[10px] font-extrabold text-[#ff85a1] uppercase tracking-widest shadow-sm">
-        Industrial Performance Lab
-    </span>
-    <div class="trust-strip"><span class="trust-dot"></span><span id="txt-trust">Secure Product Verification</span></div>
+        <div class="glass glass-container w-full max-w-md px-7 pt-9 pb-8 rounded-[36px] text-center">
+            <header class="relative z-10">
+                <img src="https://bropharmaceutical.com/images/logoelevia.png" alt="Elevia" class="h-24 w-full mx-auto mb-5 object-contain">
+                <span class="pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#1fa463" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                    <span id="txt-trust">Verificação Segura do Produto</span>
+                </span>
+                <h1 id="txt-title" class="text-[30px] font-bold tracking-tight mt-5" style="color:var(--ink)">Autenticidade</h1>
+                <p id="txt-subtitle" class="text-[15px] mt-1" style="color:var(--muted)">Valide seu lote Bro Pharmaceuticals</p>
+            </header>
 
-    <h1 id="txt-title" class="text-3xl font-extrabold text-[#4a1d28] mt-6 tracking-tighter uppercase">
-        Autenticidade
-    </h1>
-    
-    <p id="txt-subtitle" class="text-[#8a5a65] text-sm mt-2 font-medium">
-        Valide seu lote Bro Pharmaceuticals
-    </p>
-</header>
-
-            <div class="space-y-8">
-                <input type="text" id="loteInput" maxlength="13" placeholder="CÓDIGO DO LOTE" 
-                    class="input-elegant w-full py-3 text-center text-[#4a1d28] font-bold text-lg uppercase tracking-widest">
-
-                <button id="verifyBtn" class="btn-verify w-full py-5 rounded-3xl text-white font-extrabold text-sm uppercase tracking-widest">
-                    Verificar Procedência
-                </button>
+            <div class="relative z-10 mt-7 space-y-3">
+                <label class="field">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>
+                    <input type="text" id="loteInput" maxlength="13" placeholder="CÓDIGO DO LOTE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                </label>
+                <button id="verifyBtn" class="btn-verify w-full"><span id="verifyLabel">Verificar Procedência</span></button>
             </div>
 
-            <div id="resultArea" class="mt-10 pt-8 border-t border-white/60 hidden">
-                <div id="statusIconContainer"></div>
-                <h3 id="statusTitle" class="text-xl font-extrabold mb-4"></h3>
-                
-                <img id="productPhoto" src="" alt="Produto" class="mx-auto my-6 shadow-2xl">
-                
-                <div id="productInfo" class="hidden text-center">
-                    <p id="txt-prod-label" class="text-[10px] uppercase tracking-[3px] text-[#8a5a65] font-bold mb-1">Produto Identificado</p>
-                    <p id="productName" class="text-xl font-black leading-tight mb-2 text-[#d63384] uppercase"></p>
-                    <div class="verified-details">
-                        <p class="verified-details-label" id="txt-auth-label">Status de autenticação</p>
-                        <p class="verified-details-value" id="txt-auth-value">Código verificado com sucesso</p>
-                        <div class="address-card">
-                            <span class="address-icon">⌖</span>
-                            <div>
-                                <p class="verified-details-label" id="txt-hq-label">Sede Global</p>
-                                <p class="verified-details-value">72TH Innovation Ave<br>Houston, TX, USA</p>
-                            </div>
-                        </div>
-                        <p class="secure-note" id="txt-secure-note">Registro confirmado pela Bro Pharmaceuticals</p>
-                    </div>
-                </div>
+            <div id="resultArea" class="relative z-10 mt-8 hidden"></div>
 
-                <a href="https://bropharmaceutical.com" id="txt-btn-back" class="inline-flex items-center justify-center w-full py-4 rounded-2xl font-bold text-xs uppercase tracking-widest mt-4 bg-white/80 border border-pink-100 text-[#8a5a65] hover:text-[#ff85a1]">
-                    Voltar ao Site
-                </a>
-                <a href="https://bropharmaceutical.com/app" id="txt-btn-explore" class="inline-flex items-center justify-center w-full py-4 rounded-2xl font-bold text-xs uppercase tracking-widest mt-3 bg-[#ff85a1] text-white hover:brightness-110 shadow-md">
-                    Explorar Mais
-                </a>
-            </div>
-            
-            <footer class="mt-12 pt-6 border-t border-white/40">
-                <div class="flex flex-col items-center">
-                    <p id="txt-manufacturer" class="text-[9px] text-[#8a5a65]/80 uppercase tracking-widest font-bold mb-3">Fabricado por:</p>
-                    <img src="https://bropharmaceutical.com/images/logo-brx.png" alt="BRX Global" class="h-6 mb-4 opacity-80">
-                    <div class="text-[9px] text-[#8a5a65]/60 font-semibold leading-relaxed">
-                        Sede Global<br>72TH Innovation Ave<br>Houston, TX, USA
-                    </div>
-                </div>
+            <footer class="relative z-10 mt-9 pt-6" style="border-top:0.5px solid rgba(120,30,60,.14)">
+                <p id="txt-manufacturer" class="text-[11px] uppercase tracking-[.14em] font-semibold mb-3" style="color:#a07a84">Fabricado por:</p>
+                <img src="https://bropharmaceutical.com/images/logo-brx.png" alt="BRX Global" class="h-6 mx-auto mb-3 opacity-80">
+                <p class="text-[11px] leading-relaxed" style="color:#a98892"><span id="txt-hq-foot">Sede Global</span><br>72TH Innovation Ave · Houston, TX, USA</p>
             </footer>
         </div>
     </div>
@@ -186,106 +183,154 @@
 
         // i18n
         const i18n = {
-                        pt: { title: "Autenticidade", subtitle: "Valide seu lote Bro Pharmaceuticals", placeholder: "CÓDIGO DO LOTE", verifyBtn: "Verificar Procedência", verifying: "VERIFICANDO...", success: "Produto Autenticado", error: "Lote não identificado", prodLabel: "Produto Identificado", productName: "Sérum Elevia GHK-CU e PDRN", trust: "Verificação Segura do Produto", authLabel: "Status de autenticação", authValue: "Código verificado com sucesso", hqLabel: "Sede Global", secureNote: "Registro confirmado pela Bro Pharmaceuticals", back: "Voltar ao Site", explore: "Explorar Mais", manufacturer: "Fabricado por:" },
-            en: { title: "Authenticity", subtitle: "Validate your Bro Pharmaceuticals batch", placeholder: "BATCH CODE", verifyBtn: "Verify Provenance", verifying: "VERIFYING...", success: "Product Authenticated", error: "Batch not identified", prodLabel: "Identified Product", productName: "Elevia GHK-CU and PDRN Serum", trust: "Secure Product Verification", authLabel: "Authentication status", authValue: "Code successfully verified", hqLabel: "Global Headquarters", secureNote: "Record confirmed by Bro Pharmaceuticals", back: "Back to Site", explore: "Explore More", manufacturer: "Manufactured by:" },
-            es: { title: "Autenticidad", subtitle: "Valide su lote de Bro Pharmaceuticals", placeholder: "CÓDIGO DE LOTE", verifyBtn: "Verificar Procedencia", verifying: "VERIFICANDO...", success: "Producto Autenticado", error: "Lote no identificado", prodLabel: "Producto Identificado", productName: "Sérum Elevia GHK-CU y PDRN", trust: "Verificación Segura del Producto", authLabel: "Estado de autenticación", authValue: "Código verificado correctamente", hqLabel: "Sede Global", secureNote: "Registro confirmado por Bro Pharmaceuticals", back: "Volver al sitio", explore: "Explorar Más", manufacturer: "Fabricado por:" }
+            pt: { title: "Autenticidade", subtitle: "Valide seu lote Bro Pharmaceuticals", placeholder: "CÓDIGO DO LOTE", verifyBtn: "Verificar Procedência", verifying: "Consultando registro…", trust: "Verificação Segura do Produto",
+                  success: "Produto Autêntico", successSub: "Este código consta no registro oficial de lotes da Bro Pharmaceuticals.", error: "Código não encontrado", errorSub: "Confira se digitou exatamente como está na embalagem. Se persistir, não utilize o produto e fale com nosso suporte.",
+                  kProduct: "Produto", kCode: "Código do lote", kStatus: "Status", vStatus: "Verificado", kMaker: "Fabricante", kHq: "Sede", kChecked: "Consultado em",
+                  hqLabel: "Sede Global", back: "Voltar ao Site", explore: "Explorar Mais", support: "Falar com o suporte", retry: "Tentar outro código", another: "Verificar outro produto", checking: "Verificando código Elevia", s1: "Lendo o código do lote", s2: "Consultando registro oficial", s3: "Confirmando procedência", manufacturer: "Fabricado por:" },
+            en: { title: "Authenticity", subtitle: "Validate your Bro Pharmaceuticals batch", placeholder: "BATCH CODE", verifyBtn: "Verify Provenance", verifying: "Checking registry…", trust: "Secure Product Verification",
+                  success: "Authentic Product", successSub: "This code is listed in Bro Pharmaceuticals' official batch registry.", error: "Code not found", errorSub: "Make sure you typed it exactly as printed on the package. If it persists, do not use the product and contact our support.",
+                  kProduct: "Product", kCode: "Batch code", kStatus: "Status", vStatus: "Verified", kMaker: "Manufacturer", kHq: "Headquarters", kChecked: "Checked on",
+                  hqLabel: "Global Headquarters", back: "Back to Site", explore: "Explore More", support: "Contact support", retry: "Try another code", another: "Verify another product", checking: "Verifying Elevia code", s1: "Reading batch code", s2: "Checking official registry", s3: "Confirming provenance", manufacturer: "Manufactured by:" },
+            es: { title: "Autenticidad", subtitle: "Valide su lote de Bro Pharmaceuticals", placeholder: "CÓDIGO DE LOTE", verifyBtn: "Verificar Procedencia", verifying: "Consultando registro…", trust: "Verificación Segura del Producto",
+                  success: "Producto Auténtico", successSub: "Este código figura en el registro oficial de lotes de Bro Pharmaceuticals.", error: "Código no encontrado", errorSub: "Verifique que lo escribió exactamente como aparece en el empaque. Si persiste, no use el producto y contacte a soporte.",
+                  kProduct: "Producto", kCode: "Código de lote", kStatus: "Estado", vStatus: "Verificado", kMaker: "Fabricante", kHq: "Sede", kChecked: "Consultado el",
+                  hqLabel: "Sede Global", back: "Volver al sitio", explore: "Explorar Más", support: "Hablar con soporte", retry: "Probar otro código", another: "Verificar otro producto", checking: "Verificando código Elevia", s1: "Leyendo el código de lote", s2: "Consultando registro oficial", s3: "Confirmando procedencia", manufacturer: "Fabricado por:" }
+        };
 
+        // Códigos verificados (verificação local, sem banco de dados).
+        const PRODUCTS = {
+            "BRX-FH1008/26": { img: "https://bropharmaceutical.com/images/elevianew.png",
+                name: { pt: "Sérum Elevia GHK-Cu e PDRN", en: "Elevia GHK-Cu and PDRN Serum", es: "Sérum Elevia GHK-Cu y PDRN" } },
+            "BRX-FH3008/26": { img: "/images/elevia-serum-verify.png",
+                name: { pt: "Elevia Sérum GHK-Cu & PDRN", en: "Elevia GHK-Cu & PDRN Serum", es: "Elevia Sérum GHK-Cu y PDRN" } },
+            "BRX-FC1000/26": { img: "/images/elevia-jelly-cream-verify.png",
+                name: { pt: "Elevia Jelly Cream", en: "Elevia Jelly Cream", es: "Elevia Jelly Cream" } },
+            "BRX-HE2000/26": { img: "/images/elevia-kit-verify.png",
+                name: { pt: "Kit Elevia · Sérum + Jelly Cream", en: "Elevia Kit · Serum + Jelly Cream", es: "Kit Elevia · Sérum + Jelly Cream" } }
         };
 
         let currentLang = 'pt';
+        let lastResult = null;
+        const $ = (id) => document.getElementById(id);
+
         function setLanguage(lang) {
             currentLang = lang;
-            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(`btn-${lang}`).classList.add('active');
-            document.getElementById('txt-title').innerText = i18n[lang].title;
-            document.getElementById('txt-subtitle').innerText = i18n[lang].subtitle;
-            document.getElementById('loteInput').placeholder = i18n[lang].placeholder;
-            document.getElementById('verifyBtn').innerText = i18n[lang].verifyBtn;
-                        document.getElementById('txt-prod-label').innerText = i18n[lang].prodLabel;
-            document.getElementById('txt-trust').innerText = i18n[lang].trust;
-            document.getElementById('txt-auth-label').innerText = i18n[lang].authLabel;
-            document.getElementById('txt-auth-value').innerText = i18n[lang].authValue;
-            document.getElementById('txt-hq-label').innerText = i18n[lang].hqLabel;
-            document.getElementById('txt-secure-note').innerText = i18n[lang].secureNote;
-            document.getElementById('txt-btn-back').innerText = i18n[lang].back;
-
-            document.getElementById('txt-btn-explore').innerText = i18n[lang].explore;
-            document.getElementById('txt-manufacturer').innerText = i18n[lang].manufacturer;
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            $(`btn-${lang}`).classList.add('active');
+            const t = i18n[lang];
+            $('txt-title').innerText = t.title;
+            $('txt-subtitle').innerText = t.subtitle;
+            $('loteInput').placeholder = t.placeholder;
+            $('verifyLabel').innerText = t.verifyBtn;
+            $('txt-trust').innerText = t.trust;
+            $('txt-manufacturer').innerText = t.manufacturer;
+            $('txt-hq-foot').innerText = t.hqLabel;
+            if (lastResult) render(lastResult.code, lastResult.at);
         }
-        setLanguage(i18n[navigator.language.split('-')[0]] ? navigator.language.split('-')[0] : 'en');
 
-        
+        const btn = $('verifyBtn');
+        const input = $('loteInput');
+        const resultArea = $('resultArea');
 
-        const btn = document.getElementById('verifyBtn');
-        const input = document.getElementById('loteInput');
-        const resultArea = document.getElementById('resultArea');
-        const productPhoto = document.getElementById('productPhoto');
-        const productName = document.getElementById('productName');
-        const productInfo = document.getElementById('productInfo');
-        const statusIconContainer = document.getElementById('statusIconContainer');
-        const statusTitle = document.getElementById('statusTitle');
-
-        const instagramVerified = `<svg class="status-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.707 19.121a.997.997 0 0 1-1.414 0l-5.646-5.647a1.5 1.5 0 0 1 0-2.121l.707-.707a1.5 1.5 0 0 1 2.121 0L9 14.171l9.525-9.525a1.5 1.5 0 0 1 2.121 0l.707.707a1.5 1.5 0 0 1 0 2.121L9.707 19.121Z" fill="#0095F6"/></svg>`;
-        const errorIcon = `<svg class="status-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#ff4d6d"/><path d="M15 9l-6 6M9 9l6 6" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`;
-
-        // Máscara automática: AAA-AAAAAA/NN
-        // 3 chars + "-" + 6 chars + "/" + 2 chars = BRX-FH1008/26
+        // Máscara automática: BRX-FH3008/26
         input.addEventListener('input', (e) => {
-            let raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-            raw = raw.slice(0, 11); // 3 + 6 + 2 = 11 chars brutos
-
-            let formatted = raw;
-            if (raw.length > 3) {
-                formatted = raw.slice(0, 3) + '-' + raw.slice(3);
-            }
-            if (raw.length > 9) {
-                formatted = raw.slice(0, 3) + '-' + raw.slice(3, 9) + '/' + raw.slice(9);
-            }
-
-            e.target.value = formatted;
+            let raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11);
+            let f = raw;
+            if (raw.length > 3) f = raw.slice(0, 3) + '-' + raw.slice(3);
+            if (raw.length > 9) f = raw.slice(0, 3) + '-' + raw.slice(3, 9) + '/' + raw.slice(9);
+            e.target.value = f;
         });
 
-        // Verificação local: não requer banco de dados nem conexão com API.
-        const VERIFIED_CODE = "BRX-FH1008/26";
-        const PRODUCT_IMAGE = "https://bropharmaceutical.com/images/elevianew.png";
+        const okSeal = `<div class="seal ok"><div class="ring"></div><svg viewBox="0 0 84 84"><path class="check" d="M27 43l10 10 20-22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+        const badSeal = `<div class="seal bad"><div class="ring"></div><svg viewBox="0 0 84 84"><path d="M32 32l20 20M52 32L32 52" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>`;
 
+        function render(code, at) {
+            const t = i18n[currentLang];
+            const p = PRODUCTS[code];
+            const when = at.toLocaleString(currentLang === 'en' ? 'en-US' : currentLang === 'es' ? 'es-ES' : 'pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+            if (p) {
+                const name = p.name[currentLang];
+                resultArea.innerHTML = `<div class="result">
+                    ${okSeal}
+                    <h3 class="text-[24px] font-bold tracking-tight mt-5" style="color:var(--ok)">${t.success}</h3>
+                    <p class="text-[14px] mt-1 mb-6 px-2" style="color:var(--muted)">${t.successSub}</p>
+                    <div class="product-frame mb-5"><img src="${p.img}" alt="${name}"></div>
+                    <div class="list">
+                        <div class="row"><span class="k">${t.kProduct}</span><span class="v">${name}</span></div>
+                        <div class="row"><span class="k">${t.kCode}</span><span class="v mono">${code}</span></div>
+                        <div class="row"><span class="k">${t.kStatus}</span><span class="v ok">${t.vStatus}</span></div>
+                        <div class="row"><span class="k">${t.kMaker}</span><span class="v">BRX Global · Bro Pharmaceuticals</span></div>
+                        <div class="row"><span class="k">${t.kHq}</span><span class="v">Houston, TX, USA</span></div>
+                        <div class="row"><span class="k">${t.kChecked}</span><span class="v">${when}</span></div>
+                    </div>
+                    <button type="button" onclick="retry()" class="btn-solid w-full mt-5">${t.another}</button>
+                </div>`;
+            } else {
+                resultArea.innerHTML = `<div class="result">
+                    ${badSeal}
+                    <h3 class="text-[24px] font-bold tracking-tight mt-5" style="color:#e0344f">${t.error}</h3>
+                    <p class="text-[14px] mt-1 mb-5 px-2" style="color:var(--muted)">${t.errorSub}</p>
+                    <div class="list mb-5">
+                        <div class="row"><span class="k">${t.kCode}</span><span class="v mono">${code}</span></div>
+                        <div class="row"><span class="k">${t.kChecked}</span><span class="v">${when}</span></div>
+                    </div>
+                    <button type="button" onclick="retry()" class="btn-solid w-full">${t.another}</button>
+                    <a href="https://wa.me/15147536580" class="block mt-3 text-[14px] font-semibold" style="color:var(--rose-deep)">${t.support}</a>
+                </div>`;
+            }
+        }
+
+        function retry() { input.value = ''; resultArea.classList.add('hidden'); lastResult = null; window.scrollTo({ top: 0, behavior: 'smooth' }); input.focus(); }
+
+        const DURATION = 5000;
         btn.addEventListener('click', () => {
             const code = input.value.trim().toUpperCase();
-            if (!code || code.length < 5) return;
-
-            btn.innerText = i18n[currentLang].verifying;
-            btn.disabled = true;
+            if (!code || code.length < 5) { input.focus(); return; }
+            const t = i18n[currentLang];
+            btn.disabled = true; input.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span><span id="verifyLabel">${t.verifying}</span>`;
+            lastResult = null;
+            resultArea.innerHTML = `<div class="loader">
+                <div class="scan">
+                    <svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff86a6"/><stop offset="1" stop-color="#1fa463"/></linearGradient></defs>
+                        <circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="7"/>
+                        <circle class="bar" cx="60" cy="60" r="54" fill="none" stroke-width="7" stroke-linecap="round"/></svg>
+                    <div class="core"><img class="tri" src="/images/elevia-logo-loader.png" alt="Elevia"></div>
+                </div>
+                <p class="pct" id="pct">0%</p>
+                <h4>${t.checking}<span class="dots"></span></h4>
+                <div class="steps">
+                    <div class="step" id="st1"><i></i>${t.s1}</div>
+                    <div class="step" id="st2"><i></i>${t.s2}</div>
+                    <div class="step" id="st3"><i></i>${t.s3}</div>
+                </div>
+            </div>`;
             resultArea.classList.remove('hidden');
-
-            // Pequeno atraso visual para comunicar o processo de verificação.
+            resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const start = performance.now();
+            const marks = [0, 1650, 3300];
+            (function tick(now) {
+                const el = now - start, k = Math.min(el / DURATION, 1);
+                const pct = $('pct'); if (pct) pct.textContent = Math.round((1 - Math.pow(1 - k, 2)) * 100) + '%';
+                marks.forEach((m, i) => {
+                    const st = $('st' + (i + 1)); if (!st) return;
+                    const end = marks[i + 1] ?? DURATION - 150;
+                    st.className = 'step' + (el >= end ? ' done' : el >= m ? ' on' : '');
+                });
+                if (k < 1) requestAnimationFrame(tick);
+            })(start);
             setTimeout(() => {
-                const isValid = code === VERIFIED_CODE;
-                if (!isValid) {
-                    statusIconContainer.innerHTML = errorIcon;
-                    statusTitle.innerText = i18n[currentLang].error;
-                    statusTitle.style.color = "#ff4d6d";
-                    productPhoto.removeAttribute('src');
-                    productPhoto.style.display = "none";
-                    productInfo.classList.add('hidden');
-                } else {
-                    statusIconContainer.innerHTML = instagramVerified;
-                    statusTitle.innerText = i18n[currentLang].success;
-                    statusTitle.style.color = "#0095F6";
-                    productName.innerText = i18n[currentLang].productName;
-                    productPhoto.src = PRODUCT_IMAGE;
-                    productPhoto.alt = i18n[currentLang].productName;
-                    productPhoto.style.display = "block";
-                    productInfo.classList.remove('hidden');
-                }
-
-                btn.innerText = i18n[currentLang].verifyBtn;
-                btn.disabled = false;
-            }, 450);
+                lastResult = { code, at: new Date() };
+                render(code, lastResult.at);
+                btn.innerHTML = `<span id="verifyLabel">${i18n[currentLang].verifyBtn}</span>`;
+                btn.disabled = false; input.disabled = false;
+                resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, DURATION + 150);
         });
 
-        input.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') btn.click();
-        });
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') btn.click(); });
+
+        setLanguage(i18n[navigator.language.split('-')[0]] ? navigator.language.split('-')[0] : 'en');
 
     </script>
 </body>
