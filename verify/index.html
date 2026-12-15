@@ -81,6 +81,31 @@
         .btn-ghost { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 15px; font-weight: 600; font-size: 14px; padding: 0 10px; text-align: center; line-height: 1.2; color: var(--rose-deep); background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.9); }
         .btn-solid { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 15px; font-weight: 600; font-size: 14px; padding: 0 10px; text-align: center; line-height: 1.2; color: #fff; background: linear-gradient(180deg, #ff86a6 0%, #f0557f 100%); box-shadow: 0 8px 20px rgba(240,85,127,.28); }
         .hidden { display: none !important; }
+
+        /* loader 4s */
+        .loader { padding: 8px 0 4px; animation: rise .4s ease both; }
+        .scan { width: 120px; height: 120px; margin: 0 auto; position: relative; }
+        .scan > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .scan .track { stroke: rgba(255,111,148,.15); }
+        .scan .bar { stroke: url(#lg); stroke-dasharray: 339.3; stroke-dashoffset: 339.3; animation: fill 4s cubic-bezier(.4,.1,.3,1) forwards; }
+        @keyframes fill { to { stroke-dashoffset: 0; } }
+        .scan .core { position: absolute; inset: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.7); box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(240,85,127,.18); overflow: hidden; }
+        .scan .core::after { content: ''; position: absolute; left: 0; right: 0; height: 30%; background: linear-gradient(180deg, rgba(255,111,148,0), rgba(255,111,148,.35), rgba(255,111,148,0)); animation: sweep 1.3s ease-in-out infinite; }
+        @keyframes sweep { from { top: -30%; } to { top: 100%; } }
+        .scan .tri { width: 34px; position: relative; z-index: 1; }
+        .pct { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--rose-deep); font-weight: 600; margin-top: 14px; }
+        .loader h4 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin-top: 6px; color: var(--ink); }
+        .loader h4 .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
+        @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+        .steps { margin: 18px auto 0; max-width: 260px; text-align: left; display: grid; gap: 10px; }
+        .step { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #b59aa2; transition: color .3s; }
+        .step i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(181,154,162,.45); flex-shrink: 0; position: relative; transition: all .3s; }
+        .step.on { color: var(--ink); }
+        .step.on i { border-color: var(--rose); border-top-color: transparent; animation: spin .8s linear infinite; }
+        .step.done { color: var(--ink); }
+        .step.done i { border-color: var(--ok); background: var(--ok); animation: none; }
+        .step.done i::after { content: ''; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        @media (prefers-reduced-motion: reduce) { .scan .core::after, .orb, .seal.ok::before { animation: none; } }
     </style>
 </head>
 <body>
@@ -162,15 +187,15 @@
             pt: { title: "Autenticidade", subtitle: "Valide seu lote Bro Pharmaceuticals", placeholder: "CÓDIGO DO LOTE", verifyBtn: "Verificar Procedência", verifying: "Consultando registro…", hint: "Ex.: BRX-FH3008/26 · impresso na caixa", trust: "Verificação Segura do Produto",
                   success: "Produto Autêntico", successSub: "Este código consta no registro oficial de lotes da Bro Pharmaceuticals.", error: "Código não encontrado", errorSub: "Confira se digitou exatamente como está na embalagem. Se persistir, não utilize o produto e fale com nosso suporte.",
                   kProduct: "Produto", kCode: "Código do lote", kStatus: "Status", vStatus: "Verificado", kMaker: "Fabricante", kHq: "Sede", kChecked: "Consultado em",
-                  hqLabel: "Sede Global", back: "Voltar ao Site", explore: "Explorar Mais", support: "Falar com o suporte", retry: "Tentar outro código", manufacturer: "Fabricado por:" },
+                  hqLabel: "Sede Global", back: "Voltar ao Site", explore: "Explorar Mais", support: "Falar com o suporte", retry: "Tentar outro código", another: "Verificar outro produto", checking: "Verificando código Elevia", s1: "Lendo o código do lote", s2: "Consultando registro oficial", s3: "Confirmando procedência", manufacturer: "Fabricado por:" },
             en: { title: "Authenticity", subtitle: "Validate your Bro Pharmaceuticals batch", placeholder: "BATCH CODE", verifyBtn: "Verify Provenance", verifying: "Checking registry…", hint: "e.g. BRX-FH3008/26 · printed on the box", trust: "Secure Product Verification",
                   success: "Authentic Product", successSub: "This code is listed in Bro Pharmaceuticals' official batch registry.", error: "Code not found", errorSub: "Make sure you typed it exactly as printed on the package. If it persists, do not use the product and contact our support.",
                   kProduct: "Product", kCode: "Batch code", kStatus: "Status", vStatus: "Verified", kMaker: "Manufacturer", kHq: "Headquarters", kChecked: "Checked on",
-                  hqLabel: "Global Headquarters", back: "Back to Site", explore: "Explore More", support: "Contact support", retry: "Try another code", manufacturer: "Manufactured by:" },
+                  hqLabel: "Global Headquarters", back: "Back to Site", explore: "Explore More", support: "Contact support", retry: "Try another code", another: "Verify another product", checking: "Verifying Elevia code", s1: "Reading batch code", s2: "Checking official registry", s3: "Confirming provenance", manufacturer: "Manufactured by:" },
             es: { title: "Autenticidad", subtitle: "Valide su lote de Bro Pharmaceuticals", placeholder: "CÓDIGO DE LOTE", verifyBtn: "Verificar Procedencia", verifying: "Consultando registro…", hint: "Ej.: BRX-FH3008/26 · impreso en la caja", trust: "Verificación Segura del Producto",
                   success: "Producto Auténtico", successSub: "Este código figura en el registro oficial de lotes de Bro Pharmaceuticals.", error: "Código no encontrado", errorSub: "Verifique que lo escribió exactamente como aparece en el empaque. Si persiste, no use el producto y contacte a soporte.",
                   kProduct: "Producto", kCode: "Código de lote", kStatus: "Estado", vStatus: "Verificado", kMaker: "Fabricante", kHq: "Sede", kChecked: "Consultado el",
-                  hqLabel: "Sede Global", back: "Volver al sitio", explore: "Explorar Más", support: "Hablar con soporte", retry: "Probar otro código", manufacturer: "Fabricado por:" }
+                  hqLabel: "Sede Global", back: "Volver al sitio", explore: "Explorar Más", support: "Hablar con soporte", retry: "Probar otro código", another: "Verificar otro producto", checking: "Verificando código Elevia", s1: "Leyendo el código de lote", s2: "Consultando registro oficial", s3: "Confirmando procedencia", manufacturer: "Fabricado por:" }
         };
 
         // Códigos verificados (verificação local, sem banco de dados).
@@ -240,10 +265,7 @@
                         <div class="row"><span class="k">${t.kHq}</span><span class="v">Houston, TX, USA</span></div>
                         <div class="row"><span class="k">${t.kChecked}</span><span class="v">${when}</span></div>
                     </div>
-                    <div class="grid grid-cols-2 gap-3 mt-5">
-                        <a href="https://bropharmaceutical.com" class="btn-ghost">${t.back}</a>
-                        <a href="https://bropharmaceutical.com/app" class="btn-solid">${t.explore}</a>
-                    </div>
+                    <button type="button" onclick="retry()" class="btn-solid w-full mt-5">${t.another}</button>
                 </div>`;
             } else {
                 resultArea.innerHTML = `<div class="result">
@@ -254,30 +276,58 @@
                         <div class="row"><span class="k">${t.kCode}</span><span class="v mono">${code}</span></div>
                         <div class="row"><span class="k">${t.kChecked}</span><span class="v">${when}</span></div>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <button type="button" onclick="retry()" class="btn-ghost">${t.retry}</button>
-                        <a href="https://wa.me/15147536580" class="btn-solid">${t.support}</a>
-                    </div>
+                    <button type="button" onclick="retry()" class="btn-solid w-full">${t.another}</button>
+                    <a href="https://wa.me/15147536580" class="block mt-3 text-[14px] font-semibold" style="color:var(--rose-deep)">${t.support}</a>
                 </div>`;
             }
         }
 
-        function retry() { input.value = ''; resultArea.classList.add('hidden'); lastResult = null; input.focus(); }
+        function retry() { input.value = ''; resultArea.classList.add('hidden'); lastResult = null; window.scrollTo({ top: 0, behavior: 'smooth' }); input.focus(); }
 
+        const DURATION = 4000;
         btn.addEventListener('click', () => {
             const code = input.value.trim().toUpperCase();
             if (!code || code.length < 5) { input.focus(); return; }
-            btn.disabled = true;
-            btn.innerHTML = `<span class="spinner"></span><span id="verifyLabel">${i18n[currentLang].verifying}</span>`;
-            resultArea.classList.add('hidden');
+            const t = i18n[currentLang];
+            btn.disabled = true; input.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span><span id="verifyLabel">${t.verifying}</span>`;
+            lastResult = null;
+            resultArea.innerHTML = `<div class="loader">
+                <div class="scan">
+                    <svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff86a6"/><stop offset="1" stop-color="#1fa463"/></linearGradient></defs>
+                        <circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="7"/>
+                        <circle class="bar" cx="60" cy="60" r="54" fill="none" stroke-width="7" stroke-linecap="round"/></svg>
+                    <div class="core"><svg class="tri" viewBox="0 0 34 30"><path d="M17 0L34 30H0z" fill="#ff6f94"/><path d="M5 21h24M8 15h18M11 9h12" stroke="#fff" stroke-width="2.2"/></svg></div>
+                </div>
+                <p class="pct" id="pct">0%</p>
+                <h4>${t.checking}<span class="dots"></span></h4>
+                <div class="steps">
+                    <div class="step" id="st1"><i></i>${t.s1}</div>
+                    <div class="step" id="st2"><i></i>${t.s2}</div>
+                    <div class="step" id="st3"><i></i>${t.s3}</div>
+                </div>
+            </div>`;
+            resultArea.classList.remove('hidden');
+            resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const start = performance.now();
+            const marks = [0, 1300, 2600];
+            (function tick(now) {
+                const el = now - start, k = Math.min(el / DURATION, 1);
+                const pct = $('pct'); if (pct) pct.textContent = Math.round((1 - Math.pow(1 - k, 2)) * 100) + '%';
+                marks.forEach((m, i) => {
+                    const st = $('st' + (i + 1)); if (!st) return;
+                    const end = marks[i + 1] ?? DURATION - 150;
+                    st.className = 'step' + (el >= end ? ' done' : el >= m ? ' on' : '');
+                });
+                if (k < 1) requestAnimationFrame(tick);
+            })(start);
             setTimeout(() => {
                 lastResult = { code, at: new Date() };
                 render(code, lastResult.at);
-                resultArea.classList.remove('hidden');
                 btn.innerHTML = `<span id="verifyLabel">${i18n[currentLang].verifyBtn}</span>`;
-                btn.disabled = false;
+                btn.disabled = false; input.disabled = false;
                 resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 900);
+            }, DURATION + 150);
         });
 
         input.addEventListener('keydown', (e) => { if (e.key === 'Enter') btn.click(); });
