@@ -84,15 +84,15 @@
 
         /* loader 4s */
         .loader { padding: 8px 0 4px; animation: rise .4s ease both; }
-        .scan { width: 120px; height: 120px; margin: 0 auto; position: relative; }
+        .scan { width: 150px; height: 150px; margin: 0 auto; position: relative; }
         .scan > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
         .scan .track { stroke: rgba(255,111,148,.15); }
-        .scan .bar { stroke: url(#lg); stroke-dasharray: 339.3; stroke-dashoffset: 339.3; animation: fill 4s cubic-bezier(.4,.1,.3,1) forwards; }
+        .scan .bar { stroke: url(#lg); stroke-dasharray: 339.3; stroke-dashoffset: 339.3; animation: fill 5s cubic-bezier(.4,.1,.3,1) forwards; }
         @keyframes fill { to { stroke-dashoffset: 0; } }
-        .scan .core { position: absolute; inset: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.7); box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(240,85,127,.18); overflow: hidden; }
+        .scan .core { position: absolute; inset: 14px; background: #fff !important; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.7); box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(240,85,127,.18); overflow: hidden; }
         .scan .core::after { content: ''; position: absolute; left: 0; right: 0; height: 30%; background: linear-gradient(180deg, rgba(255,111,148,0), rgba(255,111,148,.35), rgba(255,111,148,0)); animation: sweep 1.3s ease-in-out infinite; }
         @keyframes sweep { from { top: -30%; } to { top: 100%; } }
-        .scan .tri { width: 34px; position: relative; z-index: 1; }
+        .scan .tri { width: 78px; position: relative; z-index: 1; }
         .pct { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--rose-deep); font-weight: 600; margin-top: 14px; }
         .loader h4 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin-top: 6px; color: var(--ink); }
         .loader h4 .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
@@ -137,7 +137,6 @@
                     <input type="text" id="loteInput" maxlength="13" placeholder="CÓDIGO DO LOTE" autocomplete="off" autocapitalize="characters" spellcheck="false">
                 </label>
                 <button id="verifyBtn" class="btn-verify w-full"><span id="verifyLabel">Verificar Procedência</span></button>
-                <p id="txt-hint" class="text-[12px]" style="color:#b08893">Ex.: BRX-FH3008/26 · impresso na caixa</p>
             </div>
 
             <div id="resultArea" class="relative z-10 mt-8 hidden"></div>
@@ -184,15 +183,15 @@
 
         // i18n
         const i18n = {
-            pt: { title: "Autenticidade", subtitle: "Valide seu lote Bro Pharmaceuticals", placeholder: "CÓDIGO DO LOTE", verifyBtn: "Verificar Procedência", verifying: "Consultando registro…", hint: "Ex.: BRX-FH3008/26 · impresso na caixa", trust: "Verificação Segura do Produto",
+            pt: { title: "Autenticidade", subtitle: "Valide seu lote Bro Pharmaceuticals", placeholder: "CÓDIGO DO LOTE", verifyBtn: "Verificar Procedência", verifying: "Consultando registro…", trust: "Verificação Segura do Produto",
                   success: "Produto Autêntico", successSub: "Este código consta no registro oficial de lotes da Bro Pharmaceuticals.", error: "Código não encontrado", errorSub: "Confira se digitou exatamente como está na embalagem. Se persistir, não utilize o produto e fale com nosso suporte.",
                   kProduct: "Produto", kCode: "Código do lote", kStatus: "Status", vStatus: "Verificado", kMaker: "Fabricante", kHq: "Sede", kChecked: "Consultado em",
                   hqLabel: "Sede Global", back: "Voltar ao Site", explore: "Explorar Mais", support: "Falar com o suporte", retry: "Tentar outro código", another: "Verificar outro produto", checking: "Verificando código Elevia", s1: "Lendo o código do lote", s2: "Consultando registro oficial", s3: "Confirmando procedência", manufacturer: "Fabricado por:" },
-            en: { title: "Authenticity", subtitle: "Validate your Bro Pharmaceuticals batch", placeholder: "BATCH CODE", verifyBtn: "Verify Provenance", verifying: "Checking registry…", hint: "e.g. BRX-FH3008/26 · printed on the box", trust: "Secure Product Verification",
+            en: { title: "Authenticity", subtitle: "Validate your Bro Pharmaceuticals batch", placeholder: "BATCH CODE", verifyBtn: "Verify Provenance", verifying: "Checking registry…", trust: "Secure Product Verification",
                   success: "Authentic Product", successSub: "This code is listed in Bro Pharmaceuticals' official batch registry.", error: "Code not found", errorSub: "Make sure you typed it exactly as printed on the package. If it persists, do not use the product and contact our support.",
                   kProduct: "Product", kCode: "Batch code", kStatus: "Status", vStatus: "Verified", kMaker: "Manufacturer", kHq: "Headquarters", kChecked: "Checked on",
                   hqLabel: "Global Headquarters", back: "Back to Site", explore: "Explore More", support: "Contact support", retry: "Try another code", another: "Verify another product", checking: "Verifying Elevia code", s1: "Reading batch code", s2: "Checking official registry", s3: "Confirming provenance", manufacturer: "Manufactured by:" },
-            es: { title: "Autenticidad", subtitle: "Valide su lote de Bro Pharmaceuticals", placeholder: "CÓDIGO DE LOTE", verifyBtn: "Verificar Procedencia", verifying: "Consultando registro…", hint: "Ej.: BRX-FH3008/26 · impreso en la caja", trust: "Verificación Segura del Producto",
+            es: { title: "Autenticidad", subtitle: "Valide su lote de Bro Pharmaceuticals", placeholder: "CÓDIGO DE LOTE", verifyBtn: "Verificar Procedencia", verifying: "Consultando registro…", trust: "Verificación Segura del Producto",
                   success: "Producto Auténtico", successSub: "Este código figura en el registro oficial de lotes de Bro Pharmaceuticals.", error: "Código no encontrado", errorSub: "Verifique que lo escribió exactamente como aparece en el empaque. Si persiste, no use el producto y contacte a soporte.",
                   kProduct: "Producto", kCode: "Código de lote", kStatus: "Estado", vStatus: "Verificado", kMaker: "Fabricante", kHq: "Sede", kChecked: "Consultado el",
                   hqLabel: "Sede Global", back: "Volver al sitio", explore: "Explorar Más", support: "Hablar con soporte", retry: "Probar otro código", another: "Verificar otro producto", checking: "Verificando código Elevia", s1: "Leyendo el código de lote", s2: "Consultando registro oficial", s3: "Confirmando procedencia", manufacturer: "Fabricado por:" }
@@ -223,7 +222,6 @@
             $('txt-subtitle').innerText = t.subtitle;
             $('loteInput').placeholder = t.placeholder;
             $('verifyLabel').innerText = t.verifyBtn;
-            $('txt-hint').innerText = t.hint;
             $('txt-trust').innerText = t.trust;
             $('txt-manufacturer').innerText = t.manufacturer;
             $('txt-hq-foot').innerText = t.hqLabel;
@@ -284,7 +282,7 @@
 
         function retry() { input.value = ''; resultArea.classList.add('hidden'); lastResult = null; window.scrollTo({ top: 0, behavior: 'smooth' }); input.focus(); }
 
-        const DURATION = 4000;
+        const DURATION = 5000;
         btn.addEventListener('click', () => {
             const code = input.value.trim().toUpperCase();
             if (!code || code.length < 5) { input.focus(); return; }
@@ -297,7 +295,7 @@
                     <svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff86a6"/><stop offset="1" stop-color="#1fa463"/></linearGradient></defs>
                         <circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="7"/>
                         <circle class="bar" cx="60" cy="60" r="54" fill="none" stroke-width="7" stroke-linecap="round"/></svg>
-                    <div class="core"><svg class="tri" viewBox="0 0 34 30"><path d="M17 0L34 30H0z" fill="#ff6f94"/><path d="M5 21h24M8 15h18M11 9h12" stroke="#fff" stroke-width="2.2"/></svg></div>
+                    <div class="core"><img class="tri" src="/images/elevia-logo-loader.png" alt="Elevia"></div>
                 </div>
                 <p class="pct" id="pct">0%</p>
                 <h4>${t.checking}<span class="dots"></span></h4>
@@ -310,7 +308,7 @@
             resultArea.classList.remove('hidden');
             resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
             const start = performance.now();
-            const marks = [0, 1300, 2600];
+            const marks = [0, 1650, 3300];
             (function tick(now) {
                 const el = now - start, k = Math.min(el / DURATION, 1);
                 const pct = $('pct'); if (pct) pct.textContent = Math.round((1 - Math.pow(1 - k, 2)) * 100) + '%';
